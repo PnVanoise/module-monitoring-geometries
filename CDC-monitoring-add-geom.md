@@ -50,7 +50,7 @@ Dans le module monitoring de GeoNature, nous souhaiterions que des géométries 
 
 ### Modèle de données
 
-Ajout d'un champ `additional_geom` de type `Geometry`et `NULLABLE` dans les tables `t_base_visits` et `t_observations`.
+Ajout d'un champ `geom` de type `Geometry`et `NULLABLE` dans les tables `t_base_visits` et `t_observations`.
 
 Ces champs devront comporter un index.
 
@@ -147,6 +147,8 @@ Afin que le client et l'équipe projet associée puisse suivre les développemen
 
 
 ### Développments
+
+Se référérer aux [bonnes pratiques](https://docs.geonature.fr/development.html#pratiques-et-regles-de-developpement) détaillées dans la documentation de GeoNature, section "Développement".
 
 Les développements seront réalisés dans les languages imposés par la plateforme GeoNature. Il est attendu que le code soit clair :
 
