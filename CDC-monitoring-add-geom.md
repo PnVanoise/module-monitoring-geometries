@@ -1,9 +1,11 @@
-# Cahier des charges pour l'ajout de géométrie dans le module `gn_module_monitoring`
+# Cahier des charges pour l'ajout de géométrie dans le module `gn_module_monitoring` de la plateforme GeoNature
+
+![Bannière programme Cross-DBio](./images/banner-alcotra-cross-dbio-pngp-pnv.png)
 
 > [!CAUTION]
 > En cours de finalisation
 
-- [Cahier des charges pour l'ajout de géométrie dans le module `gn_module_monitoring`](#cahier-des-charges-pour-lajout-de-géométrie-dans-le-module-gn_module_monitoring)
+- [Cahier des charges pour l'ajout de géométrie dans le module `gn_module_monitoring` de la plateforme GeoNature](#cahier-des-charges-pour-lajout-de-géométrie-dans-le-module-gn_module_monitoring-de-la-plateforme-geonature)
   - [Contexte](#contexte)
     - [Origine du projet](#origine-du-projet)
     - [Groupe de travail](#groupe-de-travail)
@@ -32,11 +34,11 @@
 
 Dans l'issue [#37](https://github.com/PnX-SI/gn_module_monitoring/issues/37) du module monitoring, un échangé a été mené sur plusieurs années pour ajouter des géométries au niveau de l'observation et de la visite.
 
-Le Parc national de la Vanoise, dans le cadre du projet européen [Alcotra Interreg Cross-DBio](https://vanoise-parcnational.fr/nos-actions/contribuer-des-programmes-de-cooperation-transfrontalieres/cross-dbio-2025-2028) souhaite financer ces développements en faisant appel à une prestation de développement fullstack sur l'envirnnement GeoNature
+Le Parc national de la Vanoise, dans le cadre du projet européen [Alcotra Interreg Cross-DBio](https://vanoise-parcnational.fr/nos-actions/contribuer-des-programmes-de-cooperation-transfrontalieres/cross-dbio-2025-2028) souhaite financer ces développements en faisant appel à une prestation de développement sur l'environnement GeoNature.
 
 ### Groupe de travail
 
-Un groupe de travail s'est tenu le 23/11/2026 pour convenir de l'orientation du cahier des charges.
+Un atelier s'est tenu le [23/11/2026](./CR-workshop-20161123.md) pour convenir de l'orientation du cahier des charges.
 
 Composition :
 
