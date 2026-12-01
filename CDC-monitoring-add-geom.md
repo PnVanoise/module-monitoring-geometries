@@ -1,7 +1,7 @@
 # Cahier des charges pour l'ajout de géométrie dans le module `gn_module_monitoring`
 
 > [!CAUTION]
-> En cours de rédaction
+> En cours de finalisation
 
 - [Cahier des charges pour l'ajout de géométrie dans le module `gn_module_monitoring`](#cahier-des-charges-pour-lajout-de-géométrie-dans-le-module-gn_module_monitoring)
   - [Contexte](#contexte)
@@ -135,7 +135,7 @@ Les nouveau développements devront être à jour de la branche develop du dépo
 
 ### Dépôt
 
-Ils ont l'habitude de faire un fork sur https://github.com/naturalsolutions et n'ont pas vraiment le choix car pas les droits sur PnX-SI.
+Travailler sur Github.
 
 Le client réalisera un fork [https://github.com/PnX-SI/gn_module_monitoring](https://github.com/PnX-SI/gn_module_monitoring) et sera attentif à tenir la branche develop à jour de celle du dépôt d'origine.
 
@@ -144,7 +144,6 @@ Le nom du dépôt ainsi que la branche de fusion des développements devront êt
 ### Github project
 
 Afin que le client et l'équipe projet associée puisse suivre les développements, un Github project devra être créé. Le client devra faire partie du workflow de validation des principales étapes des développements.
-
 
 ### Développments
 
@@ -155,16 +154,12 @@ Les développements seront réalisés dans les languages imposés par la platefo
 - Noms de variables et de fonctions explicites et en anlais.
 - Fonctions : Elles doivent être écrites dans le principe de responsabilité unique.
 - Code simple : si des portions de codes semblent complexes et difficiles à comprendre, il est souhaitable de les réécrire de façon plus lisible et compréhensible. Ne pas hésiter à aussi ajouter un commentaire en anglais.
-- Coder pour satisfaire les exigences du passage de GeoNature à Angular v15 tant que possible.
+- Satisfaire les exigences du passage de GeoNature à Angular v21 tant que possible.
 - Réutiliser au maximun les composants / les modules du coeur de GeoNature.
-- Penser à documenter dans un document à part si besoin pour expliquer la démarche de certains développement complexe -> maintenabilité.
+- Pensez à expliquer les démarches présentant une forte complexité dans une documentation externe au code.
 - Etre très attentifs à n'écrire aucun texte en "dur", mais passer systématiquement par les fonctions de traduction et les fichiers de langue.
 - Attention à la généricité du code.
-
-**Côté versionning**
-
-Ne pas hésiter à publier des commits fonctionnellement cohérent et comportant peu de modifications :
-
+- Git : Ne pas hésiter à publier des commits fonctionnellement cohérent et comportant peu de modifications :
   - Explicite
   - En anglais
   - Utilisant les en-têtes en vigeur (fix/feat/doc/chore ...)
@@ -172,8 +167,6 @@ Ne pas hésiter à publier des commits fonctionnellement cohérent et comportant
 ### Tests
 
 Des tests unitaires sur le backend devront être réalisés, de façon à passer le taux de recouvrement du code exigé par le dépôt [https://github.com/PnX-SI/gn_module_monitoring](https://github.com/PnX-SI/gn_module_monitoring).
-
-Pour le frontend, des tests du parcours utilisateur devront être réalisés.
 
 ### Documentation
 
