@@ -22,7 +22,6 @@
   - [Modalité de réalisation](#modalité-de-réalisation)
     - [Version](#version)
     - [Dépôt](#dépôt)
-    - [Github project](#github-project)
     - [Développments](#développments)
     - [Tests](#tests)
     - [Documentation](#documentation)
@@ -48,7 +47,7 @@ Composition :
 
 ## Expression du besoin
 
-Dans le module monitoring de GeoNature, nous souhaiterions que des géométries dites 'secondaires' ou additionnelles' soient ajoutées aux visites et observations. Ces géométries répondraient aux besoins d'analyse de données (statistiques) propre à chaque sous-module et donc chaque protocole de monitoring.
+Dans le module monitoring de GeoNature, nous souhaiterions que des géométries dites additionnelles' soient ajoutées aux visites et observations. Ces géométries répondraient aux besoins d'analyse de données (statistiques) propre à chaque sous-module et donc chaque protocole de monitoring.
 
 ### Modèle de données
 
@@ -78,7 +77,7 @@ Voici comment doit apparaître la configuration des géométries dans le fichier
 
 `geometry_type` : Indique le type de géométries qui peuvent être saisies. La valeur de ce champ peut prendre :
 
-- un seul type de géométrie parmis `Point`, `Multipoint`, `Polygon`, `Line`, `Multipolygon`, `Multilines` 
+- un seul type de géométrie parmis `Point`, `Multipoint`, `Polygon`, (`Line`, `Multipolygon`, `Multilines`, si possible sans surcoût),
 - ou une liste de type de géométries séparées par des virgules,
 - ou `All` pour indiquer tout type de géométrie.
 
@@ -88,23 +87,23 @@ Voici comment doit apparaître la configuration des géométries dans le fichier
 
 ### Backend : API
 
-**Routes d'ajout et de modiciation d'une observation/d'une visite (POST/PUT)**
+**Routes d'ajout et de modification d'une observation/d'une visite (POST/PUT)**
 Il sera nécessaire de modifier les routes d'ajout et modification des visites et observations afin de pouvoir envoyer la géométrie saisie au backend, seulement si la fonctionnalité elle activée et renseignée.
 
 **Routes de consultation d'une observation ou visite (GET)**
-Il sera là aussi nécessaire de modifier les routes qui permettent de remonter les données utiles à l'initialisation du formualire lors d'un ajout afin de faire remonter le champ `additional_geom`.
+Il sera là aussi nécessaire de modifier les routes qui permettent de remonter les données utiles à l'initialisation  de la carte lors d'un ajout.
 
 ### Remontée dans la synthese
 
-Le standard d'échange SOT v3.0 précise bien que un relevé = une date + une personne + 1 lieu. 
+Le standard d'échange SOT v3.0 précise est défini par une date, une personne et un lieu. Pour les sous-modules monitoring, la géométrie du site précise le lieu, la date et la personne sont précisées par la visite.  
 
-A ce titre, Les géométries additionelles n'ont pas vocation à remonter dans la synthèse : le comportement par défaut et recommandé reste l'utilisation de la géométrie du site, non nullable, c'est-à-dire le fonctionnement actuel.
+A ce titre, Les géométries additionnelles n'ont pas vocation à remonter dans la synthèse : le comportement par défaut et recommandé reste l'utilisation de la géométrie du site non nullable, comme géométrie principale. Ce sera de la responsabilité de l'administrateur du sous-module utilisant les fonctionnalités de géométries additionnelles, d'en faire autrement s'il le souhaite.
 
 ### Frontend
 
 #### Affichage de la visite
 
-Aujourd'hui, sur la page "Détail d'une visite" une carte est affichée et centrée sur la géométrie du site. 
+Aujourd'hui, sur la page "Détail d'une visite" une carte est affichée et centrée sur la géométrie du site.
 Si une géométrie additionnelle est présente, il faudrait l'afficher sur cette même carte, en gris. L'affichage du site restera identique aisni que le centrage de la carte.
 
 #### Edition d'une visite
@@ -133,7 +132,7 @@ Idem que la visite avec une nuance du côté des droits : Si l'utilisateur a le 
 
 ### Version
 
-Les nouveau développements devront être à jour de la branche develop du dépot [https://github.com/PnX-SI/gn_module_monitoring](https://github.com/PnX-SI/gn_module_monitoring)
+Les nouveau développements devront être à jour de la branche develop du dépot [https://github.com/PnX-SI/gn_module_monitoring](https://github.com/PnX-SI/gn_module_monitoring) dans la mesure où aucun autre développement ne soit en conflit avec la fonctionnalité à implémenter.
 
 ### Dépôt
 
@@ -143,10 +142,6 @@ Le client réalisera un fork [https://github.com/PnX-SI/gn_module_monitoring](ht
 
 Le nom du dépôt ainsi que la branche de fusion des développements devront être communiqués dès le début du projet au client.
 
-### Github project
-
-Afin que le client et l'équipe projet associée puisse suivre les développements, un Github project devra être créé. Le client devra faire partie du workflow de validation des principales étapes des développements.
-
 ### Développments
 
 Se référérer aux [bonnes pratiques](https://docs.geonature.fr/development.html#pratiques-et-regles-de-developpement) détaillées dans la documentation de GeoNature, section "Développement".
@@ -155,8 +150,7 @@ Les développements seront réalisés dans les languages imposés par la platefo
 
 - Noms de variables et de fonctions explicites et en anlais.
 - Fonctions : Elles doivent être écrites dans le principe de responsabilité unique.
-- Code simple : si des portions de codes semblent complexes et difficiles à comprendre, il est souhaitable de les réécrire de façon plus lisible et compréhensible. Ne pas hésiter à aussi ajouter un commentaire en anglais.
-- Satisfaire les exigences du passage de GeoNature à Angular v21 tant que possible.
+- Simplicité du code : Les commentaires des commits et du code ainsi qu'un code auto-lisible doivent suffir à la compréhension de ce qui est implémenté.
 - Réutiliser au maximun les composants / les modules du coeur de GeoNature.
 - Pensez à expliquer les démarches présentant une forte complexité dans une documentation externe au code.
 - Etre très attentifs à n'écrire aucun texte en "dur", mais passer systématiquement par les fonctions de traduction et les fichiers de langue.
@@ -169,6 +163,8 @@ Les développements seront réalisés dans les languages imposés par la platefo
 ### Tests
 
 Des tests unitaires sur le backend devront être réalisés, de façon à passer le taux de recouvrement du code exigé par le dépôt [https://github.com/PnX-SI/gn_module_monitoring](https://github.com/PnX-SI/gn_module_monitoring).
+
+Le client dispose d'une instance de GeoNature, il pourra donc tester la fonctionnalité de façon autonome.
 
 ### Documentation
 
