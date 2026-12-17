@@ -1,24 +1,22 @@
-# Cahier des charges pour l'ajout de géométrie dans le module `gn_module_monitoring` de la plateforme GeoNature
+# GeoNature Monitoring - Géométries des visites et observations - Cahier des charges
 
 ![Bannière programme Cross-DBio](./images/banner-alcotra-cross-dbio-pngp-pnv.png)
 
-> [!CAUTION]
-> En cours de finalisation
-
-- [Cahier des charges pour l'ajout de géométrie dans le module `gn_module_monitoring` de la plateforme GeoNature](#cahier-des-charges-pour-lajout-de-géométrie-dans-le-module-gn_module_monitoring-de-la-plateforme-geonature)
+- [GeoNature Monitoring - Géométries des visites et observations - Cahier des charges](#geonature-monitoring---géométries-des-visites-et-observations---cahier-des-charges)
   - [Contexte](#contexte)
     - [Origine du projet](#origine-du-projet)
     - [Groupe de travail](#groupe-de-travail)
   - [Expression du besoin](#expression-du-besoin)
     - [Modèle de données](#modèle-de-données)
     - [Configuration JSON](#configuration-json)
-    - [Backend : API](#backend--api)
+    - [Backend](#backend)
     - [Remontée dans la synthese](#remontée-dans-la-synthese)
-    - [Frontend](#frontend)
-      - [Affichage de la visite](#affichage-de-la-visite)
-      - [Edition d'une visite](#edition-dune-visite)
-      - [Affichage d'une observation](#affichage-dune-observation)
-      - [Edition d'une observation](#edition-dune-observation)
+    - [Frontend, affichage cartographique](#frontend-affichage-cartographique)
+      - [Global](#global)
+      - [Liste](#liste)
+      - [Détail](#détail)
+      - [Modification](#modification)
+      - [Ajout](#ajout)
   - [Modalité de réalisation](#modalité-de-réalisation)
     - [Version](#version)
     - [Dépôt](#dépôt)
@@ -51,47 +49,41 @@ Dans le module monitoring de GeoNature, nous souhaiterions que des géométries 
 
 ### Modèle de données
 
-Ajout d'un champ `geom` de type `Geometry`et `NULLABLE` dans les tables `t_base_visits` et `t_observations`.
+Ajout d'un champ `geom` de type `Geometry` en WGS84 et `NULLABLE` dans les tables `t_base_visits` et `t_observations`.
 
-Ces champs devront comporter un index.
+Ces champs devront comporter un index spatial.
 
 ### Configuration JSON
 
-Voici comment doit apparaître la configuration des géométries dans le fichier de configuration des visites par exemple (idem pour les observations) :
+Il existe déjà la propriété `geometry_type` à la racine des différents fichiers de configuration permettant de spécifier le type de géométrie. Il s'agirait donc d'activer la saisie et le stockage de géométries au niveau de la visite (visit.json) et de l'observation (observation.json).
+
+Il sera cependant nécessaire de rajouter la propriété `geometry_required` globale et optionnelle dans `visit.json` et `observation.json`.
+
+Exemple de configuration :
 
 ```json
 {
     "display_properties": [...],
     "display_list": [...],
-    "specific": {
-        ...,
-        "additional_geom": {
-            "geometry_type": "Point",
-            "required": false
-        }
-    }
+    "specific": { ... },
+    "geometry_type": ["LineString", "Point", "Polygon"],
+    "geometry_required": true,
 }
 ```
 
-`additional_geom` : La présence de ce champ indique la possibilité de saisir une géométrie.
+`geometry_type` : Indique le type de géométries qui peuvent être saisies. La valeur de ce champ peut prendre une liste des valers parmi `LineString`, `Point` et `Polygon`.
 
-`geometry_type` : Indique le type de géométries qui peuvent être saisies. La valeur de ce champ peut prendre :
+`geometry_required`: Propriété optionnelle, boolean `true/false` indiquant si la saisie de la géométrie est obligatoire ou non.
 
-- un seul type de géométrie parmis `Point`, `Multipoint`, `Polygon`, (`Line`, `Multipolygon`, `Multilines`, si possible sans surcoût),
-- ou une liste de type de géométries séparées par des virgules,
-- ou `All` pour indiquer tout type de géométrie.
+### Backend
 
-`required`: C'est un boolean `true/false` qui indique si la saisie de la géométrie est obligatoire ou non.
+- **Routes d'ajout et de modification d'une observation/d'une visite (POST/PUT)**
 
-*`type_widget` non utilisé* : Ce champ n'est utilisé car d'une part il ne varierait jamais et d'autre part, il ne s'agit pas vraiment de l'ajout d'un widget mais de l'utilisation de l'outil cartographique déjà présent en édition.
+Il sera nécessaire de modifier les routes d'ajout et modification des visites et observations afin de pouvoir envoyer la géométrie saisie au backend, seulement si la fonctionnalité est activée et renseignée.
 
-### Backend : API
+- **Routes de consultation d'une observation ou visite (GET)**
 
-**Routes d'ajout et de modification d'une observation/d'une visite (POST/PUT)**
-Il sera nécessaire de modifier les routes d'ajout et modification des visites et observations afin de pouvoir envoyer la géométrie saisie au backend, seulement si la fonctionnalité elle activée et renseignée.
-
-**Routes de consultation d'une observation ou visite (GET)**
-Il sera là aussi nécessaire de modifier les routes qui permettent de remonter les données utiles à l'initialisation  de la carte lors d'un ajout.
+Il est demandé de créer une nouvelle route `/geometries` aux visites et observations, pour ne remonter que les géométries de manière optimisée, s'inspirer des sites.
 
 ### Remontée dans la synthese
 
@@ -99,34 +91,93 @@ Le standard d'échange SOT v3.0 précise est défini par une date, une personne 
 
 A ce titre, Les géométries additionnelles n'ont pas vocation à remonter dans la synthèse : le comportement par défaut et recommandé reste l'utilisation de la géométrie du site non nullable, comme géométrie principale. Ce sera de la responsabilité de l'administrateur du sous-module utilisant les fonctionnalités de géométries additionnelles, d'en faire autrement s'il le souhaite.
 
-### Frontend
+### Frontend, affichage cartographique
 
-#### Affichage de la visite
+#### Global
 
-Aujourd'hui, sur la page "Détail d'une visite" une carte est affichée et centrée sur la géométrie du site.
-Si une géométrie additionnelle est présente, il faudrait l'afficher sur cette même carte, en gris. L'affichage du site restera identique aisni que le centrage de la carte.
+**Demandé :**
 
-#### Edition d'une visite
+Chaque type d'entité doit avoir un code couleur différent.
 
-Aujourd'hui seul un formulaire est présent sans carte.
+#### Liste
 
-Si la géométrie additionnelle est activée pour le protocole (sous-module) en cours, alors utiliser la même mécanique que pour l'édition d'une observation : faire apparaître la carte à gauche en mode éditable.
+**Actuellement :**
 
-La carte doit comporter la géographie du site qui ne doit en aucun ca interférer avec l'édition d'une nouvelle géométrie.
+Affichage de l'ensemble des géométries (+/- filtrées) de l'entité courante, c'est-à dire du site ou groupe de sites.
 
-Si l'utilisateur a les droits sur l'objet C U D `MONITORINGS_VISITES` dans le sous-module en question, alors il pourra C U D, sinon la carte sera seulement en mode visualisation.
+**Demandé :**
 
-Les outils d'édition de la carte devront être adaptés aux types de géométries possibles (cf fichier de configuration).
+>Version CB :
+>
+>Afin d'aboutir à un comportement homogène :
+>
+>Affichage de l'ensemble des géométries (+/- filtrées) de l'entité courante, c'est-à dire du >groupe de sites, site, **visite ou observation**.
 
-Si la géométrie est attendue, afficher dès le chargement du formulaire le même message que pour les sites : "Veuillez saisir une géométrie sur la carte". Le bouton de validation ne sera actif qu'une fois la géométrie validée.
+#### Détail
 
-#### Affichage d'une observation
+**Actuellement :**
 
-Idem que la visite.
+- Groupe de sites : affichage de l'entité courante + ses enfants (c-a-d site)
+- Site : affichage de l'entité courante ou si groupe de site affichage du groupe de site + ensemble des sites
+- Visite : affichage de la géométrie du site
 
-#### Edition d'une observation
+ **Demandé :**
 
-Idem que la visite avec une nuance du côté des droits : Si l'utilisateur a le droit d'ajout/modification sur les visites du sous-module, il a tous les droits sur l'observation, donc la carte s'affichera systématiquement en mode édition.
+>Version AS et CM :
+>
+>- visite : affichage de la géométrie de l'entité courante (si présente) + géométrie du site parent
+>- observation : affichage de la géométrie de l'entité courante (si présente) + géométrie de la visite (si existante) + géométrie du site parent
+
+>Version CB :
+>
+>Afin d'aboutir à un comportement homogène :
+>
+>- Affichage par défaut de l'entité consultée qui doit être mise en évidence (trait ou point plus épais).
+>- Possibilité d'afficher toutes les entités parentes ou enfants ayant une géométrie, chaque type d'entité devant être dans des layers différents.
+
+#### Modification
+
+**Actuellement :**
+
+- Groupe de sites : Affichage de l'entité courante + ses enfants (c-a-d site) + ensemble des grp de sites du module dans un layer complémentaire
+- Site : Affichage de l'entité courante + ensemble des grp de sites et des sites du module dans des layers complémentaires (activées par défaut)
+- Visite : Affichage de la géométrie du site
+
+ **Demandé :**
+
+>Version AS et CM :
+>
+>- Visite : Affichage de la géométrie de l'entité courante modifiable (si présente) + géométrie de tous les sites dans un layer complémentaire
+>- observation : affichage de l'entité courante (si présente) + géométrie de toutes les visites (si existante) dans un layer complémentaire + géométrie de tous les sites dans un layer complémentaire
+
+>Version CB :
+>
+>Afin d'aboutir à un comportement homogène :
+>
+>- Par défaut, afficher l'entité éditée qui doit être mise en évidence (trait ou point plus épais).
+>- Possibilité d'afficher toutes les entités parentes ou enfants ayant une géométrie, chaque type d'entité devant être dans des layers différents.
+>- Possibilité d'afficher toutes les entités de même type que celle en cours d'ajout.
+  
+#### Ajout
+
+**Actuellement :**
+
+- Groupe de sites : Ensemble des grp de sites du module dans un layer complémentaire
+- Site : Ensemble des grp de sites et des sites du module dans des layers complémentaires
+
+**Demandé :**
+
+>Version AS et CM :
+>
+>- visite : site parent
+>- observation : site parent
+
+>Version CB :
+>
+>Afin d'aboutir à un comportement homogène :
+>
+>- Par défaut, afficher toutes les entités parentes ayant une géométrie, chaque type d'entité devant être dans des layers différents pouvant être désactivés par l'utilisateur.
+>- Possibilité d'afficher toutes les entités de même type que celle en cours d'ajout.
 
 ## Modalité de réalisation
 
