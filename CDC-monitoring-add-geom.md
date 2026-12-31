@@ -1,28 +1,25 @@
-# Cahier des charges pour l'ajout de géométrie dans le module `gn_module_monitoring` de la plateforme GeoNature
+# GeoNature Monitoring - Géométries des visites et observations - Cahier des charges
 
 ![Bannière programme Cross-DBio](./images/banner-alcotra-cross-dbio-pngp-pnv.png)
 
-> [!CAUTION]
-> En cours de finalisation
-
-- [Cahier des charges pour l'ajout de géométrie dans le module `gn_module_monitoring` de la plateforme GeoNature](#cahier-des-charges-pour-lajout-de-géométrie-dans-le-module-gn_module_monitoring-de-la-plateforme-geonature)
+- [GeoNature Monitoring - Géométries des visites et observations - Cahier des charges](#geonature-monitoring---géométries-des-visites-et-observations---cahier-des-charges)
   - [Contexte](#contexte)
     - [Origine du projet](#origine-du-projet)
     - [Groupe de travail](#groupe-de-travail)
   - [Expression du besoin](#expression-du-besoin)
     - [Modèle de données](#modèle-de-données)
     - [Configuration JSON](#configuration-json)
-    - [Backend : API](#backend--api)
+    - [Backend](#backend)
     - [Remontée dans la synthese](#remontée-dans-la-synthese)
-    - [Frontend](#frontend)
-      - [Affichage de la visite](#affichage-de-la-visite)
-      - [Edition d'une visite](#edition-dune-visite)
-      - [Affichage d'une observation](#affichage-dune-observation)
-      - [Edition d'une observation](#edition-dune-observation)
+    - [Frontend, affichage cartographique](#frontend-affichage-cartographique)
+      - [Global](#global)
+      - [Liste](#liste)
+      - [Détail](#détail)
+      - [Modification](#modification)
+      - [Ajout](#ajout)
   - [Modalité de réalisation](#modalité-de-réalisation)
     - [Version](#version)
     - [Dépôt](#dépôt)
-    - [Github project](#github-project)
     - [Développments](#développments)
     - [Tests](#tests)
     - [Documentation](#documentation)
@@ -48,92 +45,125 @@ Composition :
 
 ## Expression du besoin
 
-Dans le module monitoring de GeoNature, nous souhaiterions que des géométries dites 'secondaires' ou additionnelles' soient ajoutées aux visites et observations. Ces géométries répondraient aux besoins d'analyse de données (statistiques) propre à chaque sous-module et donc chaque protocole de monitoring.
+Dans le module monitoring de GeoNature, nous souhaiterions que des géométries dites additionnelles' soient ajoutées aux visites et observations. Ces géométries répondraient aux besoins d'analyse de données (statistiques) propre à chaque sous-module et donc chaque protocole de monitoring.
 
 ### Modèle de données
 
-Ajout d'un champ `geom` de type `Geometry`et `NULLABLE` dans les tables `t_base_visits` et `t_observations`.
+Ajout d'un champ `geom` de type `Geometry` en WGS84 et `NULLABLE` dans les tables `t_base_visits` et `t_observations`.
 
-Ces champs devront comporter un index.
+Ces champs devront comporter un index spatial.
 
 ### Configuration JSON
 
-Voici comment doit apparaître la configuration des géométries dans le fichier de configuration des visites par exemple (idem pour les observations) :
+Il existe déjà la propriété `geometry_type` à la racine des différents fichiers de configuration permettant de spécifier le type de géométrie. Il s'agirait donc d'activer la saisie et le stockage de géométries au niveau de la visite (visit.json) et de l'observation (observation.json).
+
+Il sera cependant nécessaire de rajouter la propriété `geometry_required` globale et optionnelle dans `visit.json` et `observation.json`.
+
+Exemple de configuration :
 
 ```json
 {
     "display_properties": [...],
     "display_list": [...],
-    "specific": {
-        ...,
-        "additional_geom": {
-            "geometry_type": "Point",
-            "required": false
-        }
-    }
+    "specific": { ... },
+    "geometry_type": ["LineString", "Point", "Polygon"],
+    "geometry_required": true,
 }
 ```
 
-`additional_geom` : La présence de ce champ indique la possibilité de saisir une géométrie.
+`geometry_type` : Indique le type de géométries qui peuvent être saisies. La valeur de ce champ peut prendre une liste des valers parmi `LineString`, `Point` et `Polygon`.
 
-`geometry_type` : Indique le type de géométries qui peuvent être saisies. La valeur de ce champ peut prendre :
+`geometry_required`: Propriété optionnelle, boolean `true/false` indiquant si la saisie de la géométrie est obligatoire ou non.
 
-- un seul type de géométrie parmis `Point`, `Multipoint`, `Polygon`, `Line`, `Multipolygon`, `Multilines` 
-- ou une liste de type de géométries séparées par des virgules,
-- ou `All` pour indiquer tout type de géométrie.
+### Backend
 
-`required`: C'est un boolean `true/false` qui indique si la saisie de la géométrie est obligatoire ou non.
+- **Routes d'ajout et de modification d'une observation/d'une visite (POST/PUT)**
 
-*`type_widget` non utilisé* : Ce champ n'est utilisé car d'une part il ne varierait jamais et d'autre part, il ne s'agit pas vraiment de l'ajout d'un widget mais de l'utilisation de l'outil cartographique déjà présent en édition.
+Il sera nécessaire de modifier les routes d'ajout et modification des visites et observations afin de pouvoir envoyer la géométrie saisie au backend, seulement si la fonctionnalité est activée et renseignée.
 
-### Backend : API
+- **Routes de consultation d'une observation ou visite (GET)**
 
-**Routes d'ajout et de modiciation d'une observation/d'une visite (POST/PUT)**
-Il sera nécessaire de modifier les routes d'ajout et modification des visites et observations afin de pouvoir envoyer la géométrie saisie au backend, seulement si la fonctionnalité elle activée et renseignée.
-
-**Routes de consultation d'une observation ou visite (GET)**
-Il sera là aussi nécessaire de modifier les routes qui permettent de remonter les données utiles à l'initialisation du formualire lors d'un ajout afin de faire remonter le champ `additional_geom`.
+Il est demandé de créer une nouvelle route `/geometries` aux visites et observations, pour ne remonter que les géométries de manière optimisée, s'inspirer des sites.
 
 ### Remontée dans la synthese
 
-Le standard d'échange SOT v3.0 précise bien que un relevé = une date + une personne + 1 lieu. 
+Le standard d'échange SOT v3.0 précise est défini par une date, une personne et un lieu. Pour les sous-modules monitoring, la géométrie du site précise le lieu, la date et la personne sont précisées par la visite.  
 
-A ce titre, Les géométries additionelles n'ont pas vocation à remonter dans la synthèse : le comportement par défaut et recommandé reste l'utilisation de la géométrie du site, non nullable, c'est-à-dire le fonctionnement actuel.
+A ce titre, Les géométries additionnelles n'ont pas vocation à remonter dans la synthèse : le comportement par défaut et recommandé reste l'utilisation de la géométrie du site non nullable, comme géométrie principale. Ce sera de la responsabilité de l'administrateur du sous-module utilisant les fonctionnalités de géométries additionnelles, d'en faire autrement s'il le souhaite.
 
-### Frontend
+### Frontend, affichage cartographique
 
-#### Affichage de la visite
+#### Global
 
-Aujourd'hui, sur la page "Détail d'une visite" une carte est affichée et centrée sur la géométrie du site. 
-Si une géométrie additionnelle est présente, il faudrait l'afficher sur cette même carte, en gris. L'affichage du site restera identique aisni que le centrage de la carte.
+**Demandé :**
 
-#### Edition d'une visite
+Chaque type d'entité doit avoir un code couleur différent :
 
-Aujourd'hui seul un formulaire est présent sans carte.
+- Groupe de sites : #009E73
+- Site : #56B4E9
+- Visites : #CC79A7
+- Observation : #F0E442
 
-Si la géométrie additionnelle est activée pour le protocole (sous-module) en cours, alors utiliser la même mécanique que pour l'édition d'une observation : faire apparaître la carte à gauche en mode éditable.
+#### Liste
 
-La carte doit comporter la géographie du site qui ne doit en aucun ca interférer avec l'édition d'une nouvelle géométrie.
+**Actuellement :**
 
-Si l'utilisateur a les droits sur l'objet C U D `MONITORINGS_VISITES` dans le sous-module en question, alors il pourra C U D, sinon la carte sera seulement en mode visualisation.
+Affichage de l'ensemble des géométries (+/- filtrées) de l'entité courante, c'est-à dire du site ou groupe de sites.
 
-Les outils d'édition de la carte devront être adaptés aux types de géométries possibles (cf fichier de configuration).
+**Demandé :**
 
-Si la géométrie est attendue, afficher dès le chargement du formulaire le même message que pour les sites : "Veuillez saisir une géométrie sur la carte". Le bouton de validation ne sera actif qu'une fois la géométrie validée.
+Afin d'aboutir à un comportement homogène, affichage de l'ensemble des géométries (+/- filtrées) de l'entité courante, c'est-à dire du groupe de sites, site, **visite ou observation**.
 
-#### Affichage d'une observation
+#### Détail
 
-Idem que la visite.
+**Actuellement :**
 
-#### Edition d'une observation
+- Groupe de sites : affichage de l'entité courante + ses enfants (c-a-d site)
+- Site : affichage de l'entité courante ou si groupe de site affichage du groupe de site + ensemble des sites
+- Visite : affichage de la géométrie du site
 
-Idem que la visite avec une nuance du côté des droits : Si l'utilisateur a le droit d'ajout/modification sur les visites du sous-module, il a tous les droits sur l'observation, donc la carte s'affichera systématiquement en mode édition.
+ **Demandé :**
+
+Afin d'aboutir à un comportement homogène :
+
+- Affichage par défaut de l'entité consultée qui doit être mise en évidence (trait ou point plus épais).
+- Possibilité d'afficher toutes les entités parentes ou enfants ayant une géométrie, chaque type d'entité devant être dans des layers différents.
+
+#### Modification
+
+**Actuellement :**
+
+- Groupe de sites : Affichage de l'entité courante + ses enfants (c-a-d site) + ensemble des grp de sites du module dans un layer complémentaire
+- Site : Affichage de l'entité courante + ensemble des grp de sites et des sites du module dans des layers complémentaires (activées par défaut)
+- Visite : Affichage de la géométrie du site
+
+ **Demandé :**
+
+Afin d'aboutir à un comportement homogène :
+
+- Par défaut, afficher l'entité éditée qui doit être mise en évidence (trait ou point plus épais).
+- Possibilité d'afficher toutes les entités parentes ou enfants ayant une géométrie, chaque type d'entité devant être dans des layers différents.
+- Possibilité d'afficher toutes les entités de même type que celle en cours d'ajout.
+  
+#### Ajout
+
+**Actuellement :**
+
+- Groupe de sites : Ensemble des grp de sites du module dans un layer complémentaire
+- Site : Ensemble des grp de sites et des sites du module dans des layers complémentaires
+
+**Demandé :**
+
+Afin d'aboutir à un comportement homogène :
+
+- Par défaut, afficher toutes les entités parentes ayant une géométrie, chaque type d'entité devant être dans des layers différents pouvant être désactivés par l'utilisateur.
+- Possibilité d'afficher toutes les entités de même type que celle en cours d'ajout.
 
 ## Modalité de réalisation
 
 ### Version
 
-Les nouveau développements devront être à jour de la branche develop du dépot [https://github.com/PnX-SI/gn_module_monitoring](https://github.com/PnX-SI/gn_module_monitoring)
+Les nouveau développements devront être à jour de la branche develop du dépot [https://github.com/PnX-SI/gn_module_monitoring](https://github.com/PnX-SI/gn_module_monitoring) dans la mesure où aucun autre développement ne soit en conflit avec la fonctionnalité à implémenter.
 
 ### Dépôt
 
@@ -143,10 +173,6 @@ Le client réalisera un fork [https://github.com/PnX-SI/gn_module_monitoring](ht
 
 Le nom du dépôt ainsi que la branche de fusion des développements devront être communiqués dès le début du projet au client.
 
-### Github project
-
-Afin que le client et l'équipe projet associée puisse suivre les développements, un Github project devra être créé. Le client devra faire partie du workflow de validation des principales étapes des développements.
-
 ### Développments
 
 Se référérer aux [bonnes pratiques](https://docs.geonature.fr/development.html#pratiques-et-regles-de-developpement) détaillées dans la documentation de GeoNature, section "Développement".
@@ -155,8 +181,7 @@ Les développements seront réalisés dans les languages imposés par la platefo
 
 - Noms de variables et de fonctions explicites et en anlais.
 - Fonctions : Elles doivent être écrites dans le principe de responsabilité unique.
-- Code simple : si des portions de codes semblent complexes et difficiles à comprendre, il est souhaitable de les réécrire de façon plus lisible et compréhensible. Ne pas hésiter à aussi ajouter un commentaire en anglais.
-- Satisfaire les exigences du passage de GeoNature à Angular v21 tant que possible.
+- Simplicité du code : Les commentaires des commits et du code ainsi qu'un code auto-lisible doivent suffir à la compréhension de ce qui est implémenté.
 - Réutiliser au maximun les composants / les modules du coeur de GeoNature.
 - Pensez à expliquer les démarches présentant une forte complexité dans une documentation externe au code.
 - Etre très attentifs à n'écrire aucun texte en "dur", mais passer systématiquement par les fonctions de traduction et les fichiers de langue.
@@ -169,6 +194,8 @@ Les développements seront réalisés dans les languages imposés par la platefo
 ### Tests
 
 Des tests unitaires sur le backend devront être réalisés, de façon à passer le taux de recouvrement du code exigé par le dépôt [https://github.com/PnX-SI/gn_module_monitoring](https://github.com/PnX-SI/gn_module_monitoring).
+
+Le client dispose d'une instance de GeoNature, il pourra donc tester la fonctionnalité de façon autonome.
 
 ### Documentation
 
